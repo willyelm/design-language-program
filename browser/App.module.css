@@ -1,0 +1,253 @@
+@property --bgColor-canvas {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bgColor-canvasUpper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bgColor-canvasLower {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-accentShade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.app {
+  --control-transition: var(--duration-fast) ease-out;
+  --glass-edge: inset 0 0 0 var(--lineSize-thin) var(--bgColor-highlight);
+  min-height: 100svh;
+  font-family: var(--fontFamily-body);
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--fgColor-primary);
+  background:
+    radial-gradient(at 80% 18%, var(--bgColor-canvasUpper), transparent 48%),
+    radial-gradient(at 20% 83%, var(--bgColor-canvasLower), transparent 52%),
+    var(--bgColor-canvas);
+  transition:
+    --bgColor-canvas var(--control-transition),
+    --bgColor-canvasUpper var(--control-transition),
+    --bgColor-canvasLower var(--control-transition),
+    --color-accentShade var(--control-transition),
+    color var(--control-transition),
+    padding var(--control-transition);
+}
+.orb {
+  position: absolute;
+  z-index: -1;
+  width: min(var(--size-fluid), var(--size-xl));
+  aspect-ratio: 1;
+  left: 41%;
+  top: 30%;
+  border-radius: var(--radius-full);
+  background-image:
+    radial-gradient(ellipse at 28% 20%, var(--color-accentHighlight), transparent 52%),
+    radial-gradient(ellipse at 75% 90%, var(--color-accentShade), transparent 68%);
+  background-color: var(--color-accentDecorative);
+  box-shadow: var(--elevation-ambient);
+  transition: background-color var(--control-transition);
+}
+.moving {
+  animation: drift var(--duration-slow) ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate(-35%, -20%) scale(0.84);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app {
+    --control-transition: 0s;
+  }
+  .moving {
+    animation: none;
+  }
+}
+
+.panel {
+  width: min(100%, var(--size-xl));
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background-image:
+    radial-gradient(ellipse at 12% 0%, var(--bgColor-highlight), transparent 58%),
+    radial-gradient(ellipse at 92% 100%, var(--bgColor-control), transparent 55%);
+  background-color: var(--bgColor-panel);
+  backdrop-filter: blur(var(--size-blur)) saturate(var(--saturation-vivid));
+  box-shadow: var(--glass-edge), var(--elevation-floating);
+  transition:
+    background-color var(--control-transition),
+    backdrop-filter var(--control-transition),
+    border-radius var(--control-transition),
+    box-shadow var(--control-transition),
+    padding var(--control-transition);
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  transition: gap var(--control-transition);
+}
+:where(.controls) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background-color: var(--bgColor-control);
+  box-shadow: var(--glass-edge), var(--elevation-raised);
+  min-height: var(--size-md);
+  transition:
+    background-color var(--control-transition),
+    box-shadow var(--control-transition);
+}
+:where(.controls) button:hover {
+  background-color: var(--bgColor-controlHover);
+}
+:where(.controls) button:focus-visible,
+.controls input:focus-visible {
+  outline: var(--lineSize-strong) solid var(--fgColor-primary);
+  outline-offset: calc(var(--unit-px) / 2);
+}
+.action {
+  inline-size: 90%;
+  min-height: calc(var(--size-md) - var(--unit-px));
+  justify-self: center;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accentTint);
+  font-weight: var(--fontWeight-medium);
+}
+.action:hover {
+  background-color: var(--color-accentTintHover);
+}
+.next {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  width: var(--size-md);
+  height: var(--size-md);
+  padding: 0;
+}
+.next svg {
+  width: var(--size-sm);
+  height: var(--size-sm);
+  stroke-width: var(--lineSize-strong);
+}
+.switches,
+.sliders {
+  display: grid;
+  gap: var(--space-sm);
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fontSize-caption);
+  font-weight: var(--fontWeight-medium);
+}
+.controls input[type="checkbox"] {
+  --switch-thumb-size: var(--size-sm);
+  --switch-track-width: calc(2 * var(--switch-thumb-size));
+  appearance: none;
+  margin: 0;
+  width: var(--switch-track-width);
+  height: var(--switch-thumb-size);
+  flex: 0 0 var(--switch-track-width);
+  cursor: pointer;
+  border-radius: var(--radius-full);
+  background-color: var(--bgColor-recessed);
+  background-image: linear-gradient(var(--bgColor-highlight), transparent);
+  box-shadow: var(--glass-edge);
+  border: 0;
+  padding: 0;
+  transition: background-color var(--control-transition);
+}
+.controls input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+  background: var(--color-onAccent);
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-raised);
+  transition: transform var(--control-transition);
+}
+.controls input[type="checkbox"]:checked {
+  background-color: var(--color-accent);
+}
+.controls input[type="checkbox"]:checked::before {
+  transform: translateX(var(--switch-thumb-size));
+}
+.sliders {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+}
+.sliders label {
+  flex-direction: column;
+}
+.sliders input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--color-accent);
+  inline-size: calc(var(--size-md) + var(--size-lg));
+  min-block-size: var(--size-sm);
+  margin: 0;
+  transition: accent-color var(--control-transition);
+}
+.lines {
+  display: grid;
+  inline-size: 75%;
+  gap: var(--space-sm);
+}
+.lines i {
+  height: var(--unit-px);
+  border-radius: var(--radius-full);
+  background: var(--color-muted);
+}
+.lines i:nth-child(2) {
+  width: 70%;
+}
+.lines i:nth-child(3) {
+  width: 85%;
+}
+.sample {
+  width: var(--size-lg);
+  height: var(--size-lg);
+  display: grid;
+  place-items: center;
+  background: var(--bgColor-control);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-edge);
+  line-height: 1;
+  transition:
+    background-color var(--control-transition),
+    font-size var(--control-transition);
+}
+.next,
+.sample {
+  justify-self: end;
+}
+@media (max-width: 420px) {
+  .app {
+    padding: calc(var(--space-lg) / 2);
+  }
+  .panel {
+    padding: min(var(--space-xl), calc(2 * var(--space-fluid)));
+  }
+  .controls {
+    gap: min(var(--space-md), var(--space-fluid));
+  }
+  .sample {
+    width: var(--size-md);
+  }
+}

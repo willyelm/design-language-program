@@ -1,0 +1,21 @@
+{
+  "name": "programable-design-language",
+  "private": true,
+  "scripts": {
+    "build": "npm run typecheck && cd .. && node browser/build.mjs",
+    "start": "cd .. && go run .",
+    "typecheck": "npm run generate && tsc --noEmit",
+    "generate": "cd .. && go run . build",
+    "dev": "cd .. && node browser/dev.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
