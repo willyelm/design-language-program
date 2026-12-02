@@ -1,0 +1,8 @@
+/dist/
+/browser/node_modules/
+/desktop/.build/
+/unreal/Binaries/
+/unreal/DerivedDataCache/
+/unreal/Intermediate/
+/unreal/Saved/
+/unreal/Source/DesignPreview/Private/theme.hpp
