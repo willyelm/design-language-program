@@ -20,6 +20,15 @@ func main() {
 		return
 	}
 
+	if len(os.Args) == 3 && os.Args[1] == "css" {
+		source, err := os.ReadFile(os.Args[2])
+		check(err)
+		stylesheet, err := design.DesignLanguage.Compile(css.Transform(string(source)))
+		check(err)
+		os.Stdout.WriteString(stylesheet)
+		return
+	}
+
 	if len(os.Args) == 2 && os.Args[1] == "build" {
 		language := design.DesignLanguage
 		stylesheet, err := language.Compile(css.Transform("@theme glass {}"))
