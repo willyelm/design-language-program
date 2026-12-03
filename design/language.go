@@ -5,13 +5,13 @@ var DesignLanguage = Language{
 	Modifiers: []Modifier{State(), Breakpoint()},
 	Tokens: []Token{
 		// Primitive
-		Unit("px", 5),
+		Unit("px", 4),
 		Color("white", Oklch(100, 0, 0)),
 		Color("black", Oklch(0, 0, 0)),
 
 		Fade("subtle", Percent(16)),
-		Fade("medium", Percent(24)),
-		Fade("strong", Percent(40)),
+		Fade("medium", Percent(32)),
+		Fade("strong", Percent(48)),
 		Saturation("vivid", 170),
 
 		Space("sm", Scale(2)),
@@ -27,8 +27,8 @@ var DesignLanguage = Language{
 		Size("fluid", Vw(62)),
 		Size("blur", Px(18)),
 
-		Radius("md", Px(14)),
-		Radius("lg", Px(36)),
+		Radius("md", Px(8)),
+		Radius("lg", Px(32)),
 		Radius("full", Px(999)),
 
 		BorderSize("thin", Px(1)),
