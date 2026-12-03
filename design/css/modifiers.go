@@ -38,20 +38,18 @@ func compileModifierRules(lang design.Language, name string, bodies []string) st
 			continue
 		}
 		group := append([]string{}, selectors...)
-		hasQuery := false
 		for _, value := range modifier.Values {
 			meta := cssModifier(value)
 			if meta.Prefix == "" {
 				continue
 			}
 			if meta.Query != "" {
-				hasQuery = true
 				queries[meta.Query] = append(queries[meta.Query], joinedRule(prefixedSelectors(selectors, meta.Prefix, ""), declarations))
 				continue
 			}
 			group = append(group, prefixedSelectors(selectors, meta.Prefix, meta.Selector)...)
 		}
-		if len(group) > len(selectors) || hasQuery {
+		if len(group) > len(selectors) {
 			plain = append(plain, joinedRule(group, declarations))
 		}
 	}
