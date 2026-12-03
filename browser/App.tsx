@@ -22,7 +22,7 @@ export function App() {
 			data-density={density}
 			style={themeStyle}
 		>
-			<section className={styles.panel} aria-label="Programmable Design Language">
+			<section className={`${styles.panel} ${styles.m_panel}`} aria-label="Programmable Design Language">
 				<div className={styles.controls}>
 					<button
 						type="button"
