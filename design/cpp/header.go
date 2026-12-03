@@ -19,30 +19,49 @@ type palette struct {
 	scheme   string
 }
 
+var colorKeys = []struct {
+	name string
+	ref  design.UseRef
+}{
+	{"text", design.Use("fgColor", "primary")},
+	{"canvas", design.Use("bgColor", "canvas")}, {"canvasUpper", design.Use("bgColor", "canvasUpper")},
+	{"canvasLower", design.Use("bgColor", "canvasLower")}, {"panel", design.Use("bgColor", "panel")},
+	{"control", design.Use("bgColor", "control")}, {"controlHover", design.Use("bgColor", "controlHover")},
+	{"highlight", design.Use("bgColor", "highlight")}, {"recessed", design.Use("bgColor", "recessed")},
+	{"accent", design.UseColor("accent")}, {"accentTint", design.UseColor("accentTint")},
+	{"accentTintHover", design.UseColor("accentTintHover")}, {"onAccent", design.UseColor("onAccent")},
+	{"muted", design.UseColor("muted")}, {"orb", design.UseColor("accentDecorative")},
+	{"orbHighlight", design.UseColor("accentHighlight")}, {"orbShade", design.UseColor("accentShade")},
+}
+
+var metricKeys = []struct {
+	name string
+	ref  design.UseRef
+}{
+	{"unit", design.Use("unit", "px")},
+	{"smallGap", design.Use("space", "sm")}, {"gap", design.Use("space", "md")},
+	{"pageInset", design.Use("space", "lg")}, {"padding", design.Use("space", "xl")},
+	{"fluidGap", design.Use("space", "fluid")},
+	{"smallSize", design.Use("size", "sm")}, {"mediumSize", design.Use("size", "md")},
+	{"largeSize", design.Use("size", "lg")}, {"maxWidth", design.Use("size", "xl")},
+	{"fluidSize", design.Use("size", "fluid")}, {"blur", design.Use("size", "blur")},
+	{"radius", design.Use("radius", "md")}, {"panelRadius", design.Use("radius", "lg")},
+	{"thin", design.Use("lineSize", "thin")}, {"strong", design.Use("lineSize", "strong")},
+	{"caption", design.Use("fontSize", "caption")}, {"weight", design.Use("fontWeight", "medium")},
+	{"saturation", design.Use("saturation", "vivid")},
+	{"fast", design.Use("duration", "fast")}, {"slow", design.Use("duration", "slow")},
+}
+
 func Transform() design.Transform {
 	return func(language design.Language) (string, error) {
 		var out strings.Builder
 		out.WriteString("#pragma once\n\nnamespace theme {\n")
 		out.WriteString("struct Color { int r, g, b, a; bool dynamic; double hue, saturation, lightness, factor; bool usesLightness; };\n")
-		colors := []struct {
-			name string
-			ref  design.UseRef
-		}{
-			{"text", design.Use("fgColor", "primary")},
-			{"canvas", design.Use("bgColor", "canvas")}, {"canvasUpper", design.Use("bgColor", "canvasUpper")},
-			{"canvasLower", design.Use("bgColor", "canvasLower")}, {"panel", design.Use("bgColor", "panel")},
-			{"control", design.Use("bgColor", "control")}, {"controlHover", design.Use("bgColor", "controlHover")},
-			{"highlight", design.Use("bgColor", "highlight")}, {"recessed", design.Use("bgColor", "recessed")},
-			{"accent", design.UseColor("accent")}, {"accentTint", design.UseColor("accentTint")},
-			{"accentTintHover", design.UseColor("accentTintHover")}, {"onAccent", design.UseColor("onAccent")},
-			{"muted", design.UseColor("muted")}, {"orb", design.UseColor("accentDecorative")},
-			{"orbHighlight", design.UseColor("accentHighlight")}, {"orbShade", design.UseColor("accentShade")},
-		}
 		out.WriteString("struct ColorToken { const char* name; Color value; };\n")
 		for _, scheme := range []string{"light", "dark"} {
 			p := palette{language: language, scheme: scheme}
 			fmt.Fprintf(&out, "inline constexpr ColorToken %s[]{\n", scheme)
-			for _, key := range colors {
+			for _, key := range colorKeys {
 				resolved, err := p.resolve(key.ref, map[design.UseRef]bool{})
 				if err != nil {
 					return "", fmt.Errorf("%s %s/%s: %w", scheme, key.ref.Group, key.ref.Token, err)
@@ -120,25 +139,8 @@ func writeMetrics(out *strings.Builder, language design.Language, density string
 	if err != nil {
 		return err
 	}
-	keys := []struct {
-		name string
-		ref  design.UseRef
-	}{
-		{"unit", design.Use("unit", "px")},
-		{"smallGap", design.Use("space", "sm")}, {"gap", design.Use("space", "md")},
-		{"pageInset", design.Use("space", "lg")}, {"padding", design.Use("space", "xl")},
-		{"fluidGap", design.Use("space", "fluid")},
-		{"smallSize", design.Use("size", "sm")}, {"mediumSize", design.Use("size", "md")},
-		{"largeSize", design.Use("size", "lg")}, {"maxWidth", design.Use("size", "xl")},
-		{"fluidSize", design.Use("size", "fluid")}, {"blur", design.Use("size", "blur")},
-		{"radius", design.Use("radius", "md")}, {"panelRadius", design.Use("radius", "lg")},
-		{"thin", design.Use("lineSize", "thin")}, {"strong", design.Use("lineSize", "strong")},
-		{"caption", design.Use("fontSize", "caption")}, {"weight", design.Use("fontWeight", "medium")},
-		{"saturation", design.Use("saturation", "vivid")},
-		{"fast", design.Use("duration", "fast")}, {"slow", design.Use("duration", "slow")},
-	}
 	fmt.Fprintf(out, "inline constexpr Metric %s[]{\n", density)
-	for _, key := range keys {
+	for _, key := range metricKeys {
 		value, err := metric(language, key.ref, factor)
 		if err != nil {
 			return err
