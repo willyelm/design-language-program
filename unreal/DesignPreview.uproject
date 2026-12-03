@@ -1,6 +1,0 @@
-{
-  "FileVersion": 3,
-  "Modules": [
-    { "Name": "DesignPreview", "Type": "Runtime", "LoadingPhase": "Default" }
-  ]
-}

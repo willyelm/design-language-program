@@ -13,15 +13,10 @@ import (
 )
 
 func main() {
-	if len(os.Args) == 2 && (os.Args[1] == "build-desktop" || os.Args[1] == "build-unreal") {
-		dir := "desktop/.build"
-		if os.Args[1] == "build-unreal" {
-			dir = "unreal/Source/DesignPreview/Private"
-		}
+	if len(os.Args) == 2 && os.Args[1] == "build-desktop" {
 		header, err := design.DesignLanguage.Compile(cpp.Transform())
 		check(err)
-		check(os.MkdirAll(dir, 0755))
-		check(os.WriteFile(filepath.Join(dir, "theme.hpp"), []byte(header), 0644))
+		writeOutput("desktop/.build/theme.hpp", header)
 		return
 	}
 
@@ -44,6 +39,11 @@ func main() {
 	}
 	log.Print("http://localhost:8080")
 	log.Fatal(http.ListenAndServe("localhost:8080", http.FileServer(http.Dir("dist"))))
+}
+
+func writeOutput(path, contents string) {
+	check(os.MkdirAll(filepath.Dir(path), 0755))
+	check(os.WriteFile(path, []byte(contents), 0644))
 }
 
 func check(err error) {

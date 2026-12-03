@@ -1,4 +1,4 @@
-.PHONY: install build dev start test browser desktop dev-desktop unreal dev-unreal
+.PHONY: install build dev start test browser desktop dev-desktop
 
 ifeq ($(shell uname -s),Darwin)
 SDKROOT ?= $(shell xcrun --sdk macosx --show-sdk-path)
@@ -11,9 +11,7 @@ install:
 build:
 	npm --prefix browser run build
 
-ifeq ($(filter unreal,$(MAKECMDGOALS)),unreal)
-dev: dev-unreal
-else ifeq ($(filter desktop,$(MAKECMDGOALS)),desktop)
+ifeq ($(filter desktop,$(MAKECMDGOALS)),desktop)
 dev: dev-desktop
 else
 dev: browser
@@ -24,12 +22,6 @@ browser:
 
 dev-desktop: desktop
 	./desktop/.build/instruments
-
-dev-unreal: unreal
-	sh unreal/dev.sh
-
-unreal:
-	go run . build-unreal
 
 start:
 	npm --prefix browser start
