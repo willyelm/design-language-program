@@ -1,7 +1,8 @@
 package design
 
 var DesignLanguage = Language{
-	Variants: []Variant{Scheme(), Density()},
+	Variants:  []Variant{Scheme(), Density()},
+	Modifiers: []Modifier{State(), Breakpoint()},
 	Tokens: []Token{
 		// Primitive
 		Unit("px", 5),

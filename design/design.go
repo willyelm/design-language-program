@@ -153,9 +153,7 @@ func Breakpoint() Modifier {
 		Description: "Responsive breakpoints",
 		Default:     "small",
 		Values: []ModifierValue{
-			{Name: "medium", Description: "Medium screens", Prefix: "m_", Query: "(min-width: 768px)"},
-			{Name: "large", Description: "Large screens", Prefix: "l_", Query: "(min-width: 1024px)"},
-			{Name: "xlarge", Description: "Extra large screens", Prefix: "x_", Query: "(min-width: 1280px)"},
+			{Name: "medium", Description: "Medium containers", Prefix: "m_", Query: "(min-width: 768px)"},
 		},
 	}
 }
