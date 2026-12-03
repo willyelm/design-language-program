@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { context } from "esbuild";
+import { designModules } from "./design-modules.mjs";
 
 const run = promisify(execFile);
 
@@ -54,7 +55,7 @@ const server = await context({
   outdir: "browser",
   bundle: true,
   write: false,
-  plugins: [designCSS],
+  plugins: [designCSS, designModules],
   footer: { js: await readFile(new URL("./dev-reload.js", import.meta.url), "utf8") },
 });
 
