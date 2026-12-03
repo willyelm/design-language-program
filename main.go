@@ -20,6 +20,13 @@ func main() {
 		return
 	}
 
+	if len(os.Args) == 2 && os.Args[1] == "build-swiftui" {
+		theme, err := design.DesignLanguage.Compile(cpp.JSON)
+		check(err)
+		writeOutput("swiftui/Sources/DesignPreview/Resources/theme.json", theme)
+		return
+	}
+
 	if len(os.Args) == 3 && os.Args[1] == "css" {
 		source, err := os.ReadFile(os.Args[2])
 		check(err)
