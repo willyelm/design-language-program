@@ -11,7 +11,9 @@ install:
 build:
 	npm --prefix browser run build
 
-ifeq ($(filter desktop,$(MAKECMDGOALS)),desktop)
+ifeq ($(filter swiftui,$(MAKECMDGOALS)),swiftui)
+dev: dev-swiftui
+else ifeq ($(filter desktop,$(MAKECMDGOALS)),desktop)
 dev: dev-desktop
 else
 dev: browser
@@ -43,3 +45,10 @@ desktop:
 	fi; \
 	cmake $$fresh -S desktop -B desktop/.build $(DESKTOP_CMAKE_FLAGS)
 	cmake --build desktop/.build
+
+swiftui:
+	go run . build-swiftui
+	swift build --package-path swiftui
+
+dev-swiftui: swiftui
+	./swiftui/.build/debug/DesignPreview
