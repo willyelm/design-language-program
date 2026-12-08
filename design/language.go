@@ -12,6 +12,7 @@ var DesignLanguage = Language{
 		Fade("subtle", Percent(16)),
 		Fade("medium", Percent(32)),
 		Fade("strong", Percent(48)),
+		Fade("text", Percent(56)),
 		Saturation("vivid", 170),
 
 		Space("sm", Scale(2)),
@@ -64,7 +65,7 @@ var DesignLanguage = Language{
 		Color("accentTint", Opacity(UseColor("accent"), "subtle")),
 		Color("accentTintHover", Opacity(UseColor("accent"), "strong")),
 		Color("onAccent", UseColor("white")),
-		Color("muted", Opacity(Use("fgColor", "primary"), "medium")),
+		Color("muted", Opacity(Use("fgColor", "primary"), "text")),
 
 		Background("canvas", ColorScheme{
 			Light: Accent(0, 76, 0).WithUserLightness(1),
