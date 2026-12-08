@@ -1,0 +1,44 @@
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fontSize-caption);
+  font-weight: var(--fontWeight-medium);
+}
+.track {
+  --switch-thumb-size: var(--size-sm);
+  --switch-track-width: calc(2 * var(--switch-thumb-size));
+  appearance: none;
+  margin: 0;
+  width: var(--switch-track-width);
+  height: var(--switch-thumb-size);
+  flex: 0 0 var(--switch-track-width);
+  cursor: pointer;
+  border-radius: var(--radius-full);
+  background-color: var(--bgColor-recessed);
+  background-image: linear-gradient(var(--bgColor-highlight), transparent);
+  box-shadow: var(--glass-edge);
+  border: 0;
+  padding: 0;
+  transition: background-color var(--control-transition);
+}
+.track::before {
+  content: "";
+  display: block;
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+  background: var(--color-onAccent);
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-raised);
+  transition: transform var(--control-transition);
+}
+.track:checked {
+  background-color: var(--color-accent);
+}
+.track:checked::before {
+  transform: translateX(var(--switch-thumb-size));
+}
+.track:focus-visible {
+  outline: var(--lineSize-strong) solid var(--fgColor-primary);
+  outline-offset: calc(var(--unit-px) / 2);
+}

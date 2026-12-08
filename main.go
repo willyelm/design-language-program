@@ -38,17 +38,19 @@ func main() {
 
 	if len(os.Args) == 2 && os.Args[1] == "build" {
 		language := design.DesignLanguage
-		stylesheet, err := language.Compile(css.Transform("@theme glass {}"))
+		stylesheet, err := language.Compile(css.Stylesheet)
 		check(err)
 		declarations, err := language.Compile(typescript.Transform())
 		check(err)
-		check(os.MkdirAll("dist", 0755))
-		check(os.WriteFile(filepath.Join("dist", "tokens.css"), []byte(stylesheet), 0644))
-		check(os.WriteFile(filepath.Join("dist", "tokens.d.ts"), []byte(declarations), 0644))
+		module, err := language.Compile(typescript.CSSModule)
+		check(err)
+		writeOutput("dist/design.module.css", stylesheet)
+		writeOutput("dist/tokens.d.ts", declarations)
+		writeOutput("dist/design.ts", module)
 		return
 	}
 
-	for _, asset := range []string{"index.html", "app.js", "app.css", "tokens.css"} {
+	for _, asset := range []string{"index.html", "app.js", "app.css"} {
 		if _, err := os.Stat(filepath.Join("dist", asset)); err != nil {
 			log.Fatalf("Cannot serve %s. Run make build before starting the server.", asset)
 		}

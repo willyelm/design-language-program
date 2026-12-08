@@ -151,9 +151,9 @@ func Breakpoint() Modifier {
 	return Modifier{
 		Name:        "breakpoint",
 		Description: "Responsive breakpoints",
-		Default:     "small",
+		Default:     "default",
 		Values: []ModifierValue{
-			{Name: "medium", Description: "Medium containers", Prefix: "m_", Query: "(min-width: 768px)"},
+			{Name: "large", Description: "Large containers", Prefix: "large-", Query: "(min-width: 768px)"},
 		},
 	}
 }

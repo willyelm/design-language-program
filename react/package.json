@@ -1,18 +1,20 @@
 {
   "name": "programable-design-language",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "npm run typecheck && cd .. && node react/build.mjs",
+    "build": "npm run typecheck && cd .. && node react/build.ts",
     "start": "cd .. && go run .",
     "typecheck": "npm run generate && tsc --noEmit",
     "generate": "cd .. && go run . build",
-    "dev": "cd .. && node react/dev.mjs"
+    "dev": "cd .. && node react/build.ts --dev"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/node": "22.15.16",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "esbuild": "0.28.2",

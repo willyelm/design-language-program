@@ -10,7 +10,6 @@ import (
 
 var classSelectorPattern = regexp.MustCompile(`\.([A-Za-z0-9_\\:-]+)`)
 
-type ModifierCSS struct{ Prefix, Selector, Query string }
 type modifierBlock struct{ name, body string }
 
 func parseModifierRule(header, body string) (modifierBlock, error) {
@@ -22,10 +21,10 @@ func parseModifierRule(header, body string) (modifierBlock, error) {
 }
 
 func compileModifier(lang design.Language, rule modifierBlock) string {
-	return compileModifierRules(lang, rule.name, []string{rule.body})
+	return compileModifierRules(lang, rule.name, []string{rule.body}, true)
 }
 
-func compileModifierRules(lang design.Language, name string, bodies []string) string {
+func compileModifierRules(lang design.Language, name string, bodies []string, includeBase bool) string {
 	modifier := lang.Modifier(name)
 	if modifier == nil {
 		return ""
@@ -37,19 +36,21 @@ func compileModifierRules(lang design.Language, name string, bodies []string) st
 		if !ok {
 			continue
 		}
-		group := append([]string{}, selectors...)
-		for _, value := range modifier.Values {
-			meta := cssModifier(value)
-			if meta.Prefix == "" {
-				continue
-			}
-			if meta.Query != "" {
-				queries[meta.Query] = append(queries[meta.Query], joinedRule(prefixedSelectors(selectors, meta.Prefix, ""), declarations))
-				continue
-			}
-			group = append(group, prefixedSelectors(selectors, meta.Prefix, meta.Selector)...)
+		var group []string
+		if includeBase {
+			group = append(group, selectors...)
 		}
-		if len(group) > len(selectors) {
+		for _, value := range modifier.Values {
+			if value.Prefix == "" {
+				continue
+			}
+			if value.Query != "" {
+				queries[value.Query] = append(queries[value.Query], joinedRule(prefixedSelectors(selectors, value.Prefix, ""), declarations))
+				continue
+			}
+			group = append(group, prefixedSelectors(selectors, value.Prefix, value.Selector)...)
+		}
+		if len(group) > 0 && (!includeBase || len(group) > len(selectors)) {
 			plain = append(plain, joinedRule(group, declarations))
 		}
 	}
@@ -59,12 +60,12 @@ func compileModifierRules(lang design.Language, name string, bodies []string) st
 		out.WriteByte('\n')
 	}
 	for _, value := range modifier.Values {
-		meta := cssModifier(value)
-		if meta.Query != "" {
-			if rules := queries[meta.Query]; len(rules) > 0 {
-				out.WriteString("@container " + meta.Query + " {\n")
+		if value.Query != "" {
+			if rules := queries[value.Query]; len(rules) > 0 {
+				out.WriteString("@container " + value.Query + " {\n")
 				out.WriteString(indentBlock(strings.Join(rules, "\n")))
 				out.WriteString("}\n")
+				delete(queries, value.Query)
 			}
 		}
 	}
@@ -110,17 +111,9 @@ func indentBlock(value string) string {
 
 func hasModifierSuffix(value string, modifiers []design.ModifierValue) bool {
 	for _, modifier := range modifiers {
-		if meta := cssModifier(modifier); meta.Selector != "" && strings.HasSuffix(value, strings.ToUpper(modifier.Name[:1])+modifier.Name[1:]) {
+		if modifier.Selector != "" && modifier.Name != "" && strings.HasSuffix(value, strings.ToUpper(modifier.Name[:1])+modifier.Name[1:]) {
 			return true
 		}
 	}
 	return false
-}
-
-func cssModifier(value design.ModifierValue) ModifierCSS {
-	return ModifierCSS{
-		Prefix:   value.Prefix,
-		Selector: value.Selector,
-		Query:    value.Query,
-	}
 }

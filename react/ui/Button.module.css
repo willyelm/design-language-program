@@ -1,0 +1,42 @@
+:where(.button) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background-color: var(--bgColor-control);
+  box-shadow: var(--glass-edge), var(--elevation-raised);
+  min-height: var(--size-md);
+  transition:
+    background-color var(--control-transition),
+    box-shadow var(--control-transition);
+}
+:where(.button):hover {
+  background-color: var(--bgColor-controlHover);
+}
+.button:focus-visible {
+  outline: var(--lineSize-strong) solid var(--fgColor-primary);
+  outline-offset: calc(var(--unit-px) / 2);
+}
+.accent {
+  inline-size: 90%;
+  min-height: calc(var(--size-md) - var(--unit-px));
+  border-radius: var(--radius-full);
+  background-color: var(--color-accentTint);
+  font-weight: var(--fontWeight-medium);
+}
+.accent:hover {
+  background-color: var(--color-accentTintHover);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  width: var(--size-md);
+  height: var(--size-md);
+  padding: 0;
+}
+.icon svg {
+  width: var(--size-sm);
+  height: var(--size-sm);
+  stroke-width: var(--lineSize-strong);
+}

@@ -2,10 +2,13 @@
 package typescript
 
 import (
+	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
 	"programable-design-language/design"
+	"programable-design-language/design/css"
 )
 
 type transform struct{}
@@ -17,6 +20,72 @@ type tokenGroup struct {
 
 func Transform() design.Transform {
 	return transform{}.Transform
+}
+
+// CSSModule exposes the stylesheet and class lookup to TypeScript.
+func CSSModule(lang design.Language) (string, error) {
+	var out strings.Builder
+	out.WriteString("import classes from \"./design.module.css\";\nexport default classes;\n\n")
+	out.WriteString("const prefixes = {\n")
+	for _, group := range groupTokens(lang.Tokens) {
+		if css.UtilityProperty(group.name) == "" {
+			continue
+		}
+		fmt.Fprintf(&out, "  %q: {\n", group.name)
+		for _, key := range modifierKeys(lang, group.tokens) {
+			fmt.Fprintf(&out, "    %q: %q,\n", key.name, key.prefix)
+		}
+		out.WriteString("  },\n")
+	}
+	out.WriteString(`};
+
+type UtilityProps = Partial<Pick<TokenValues, keyof typeof prefixes>>;
+const groupPrefixes: Record<string, Record<string, string | undefined> | undefined> = prefixes;
+
+export function tokenClasses(props: UtilityProps) {
+  return Object.entries(props).flatMap(([group, value]) => {
+    if (typeof value === "string") return [classes[group + "-" + value]];
+
+    return Object.entries(value ?? {}).map(([key, token]) => {
+      const prefix = groupPrefixes[group]?.[key];
+      return prefix === undefined ? undefined : classes[prefix + group + "-" + token];
+    });
+  });
+}
+`)
+	return out.String(), nil
+}
+
+type modifierKey struct {
+	name, prefix string
+	tokens       []design.Token
+}
+
+func modifierKeys(lang design.Language, tokens []design.Token) []modifierKey {
+	var keys []modifierKey
+	seen := make(map[string]bool)
+	for _, modifier := range lang.Modifiers {
+		var eligible []design.Token
+		for _, token := range tokens {
+			if slices.Contains(token.Modifiers, modifier.Name) {
+				eligible = append(eligible, token)
+			}
+		}
+		if len(eligible) == 0 {
+			continue
+		}
+		if modifier.Default != "" && !seen[modifier.Default] {
+			keys = append(keys, modifierKey{name: modifier.Default, tokens: tokens})
+			seen[modifier.Default] = true
+		}
+		for _, value := range modifier.Values {
+			if value.Prefix != "" && !seen[value.Name] {
+				keys = append(keys, modifierKey{name: value.Name, prefix: value.Prefix, tokens: eligible})
+				seen[value.Name] = true
+			}
+		}
+	}
+	return keys
 }
 
 func groupTokens(tokens []design.Token) []tokenGroup {
@@ -46,12 +115,30 @@ func (transform) Transform(lang design.Language) (string, error) {
 		writeDoc(&out, resolved.Description, 0)
 		out.WriteString("type " + tokenTypeName(resolved.Name) + "Token = " + quotedUnion(resolved.Options, 2) + ";\n")
 	}
-	for _, group := range groupTokens(lang.Tokens) {
+	groups := groupTokens(lang.Tokens)
+	for _, group := range groups {
 		if len(group.tokens) == 0 {
 			continue
 		}
 		out.WriteString("type " + tokenTypeName(group.name) + " = " + quotedTokens(group.tokens, 2) + ";\n")
 	}
+	out.WriteString("type TokenValues = {\n")
+	for _, group := range groups {
+		fmt.Fprintf(&out, "  %q: %s", group.name, tokenTypeName(group.name))
+		if keys := modifierKeys(lang, group.tokens); len(keys) > 0 {
+			out.WriteString(" | {\n")
+			for _, key := range keys {
+				names := make([]string, 0, len(key.tokens))
+				for _, token := range key.tokens {
+					names = append(names, strconv.Quote(token.Name))
+				}
+				fmt.Fprintf(&out, "    %q?: %s;\n", key.name, strings.Join(names, " | "))
+			}
+			out.WriteString("  }")
+		}
+		out.WriteString(";\n")
+	}
+	out.WriteString("};\ntype TokenValue<K extends keyof TokenValues> = TokenValues[K];\n")
 	modifierNames := []string{}
 	for _, modifier := range lang.Modifiers {
 		resolved := lang.Modifier(modifier.Name)

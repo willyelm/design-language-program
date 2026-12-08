@@ -1,0 +1,21 @@
+.label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fontSize-caption);
+  font-weight: var(--fontWeight-medium);
+}
+.input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--color-accent);
+  inline-size: calc(var(--size-md) + var(--size-lg));
+  min-block-size: var(--size-sm);
+  margin: 0;
+  transition: accent-color var(--control-transition);
+}
+.input:focus-visible {
+  outline: var(--lineSize-strong) solid var(--fgColor-primary);
+  outline-offset: calc(var(--unit-px) / 2);
+}
