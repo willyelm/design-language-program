@@ -13,10 +13,10 @@ import (
 )
 
 func main() {
-	if len(os.Args) == 2 && os.Args[1] == "build-desktop" {
+	if len(os.Args) == 2 && os.Args[1] == "build-qt" {
 		header, err := design.DesignLanguage.Compile(cpp.Transform())
 		check(err)
-		writeOutput("desktop/.build/theme.hpp", header)
+		writeOutput("qt/.build/theme.hpp", header)
 		return
 	}
 

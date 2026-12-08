@@ -1,5 +1,5 @@
 /dist/
-/browser/node_modules/
-/desktop/.build/
+/react/node_modules/
+/qt/.build/
 /swiftui/.build/
 /swiftui/Sources/DesignPreview/Resources/theme.json

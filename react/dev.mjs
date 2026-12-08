@@ -51,8 +51,8 @@ const designCSS = {
 };
 
 const server = await context({
-  entryPoints: { app: "browser/main.tsx", tokens: "design-tokens" },
-  outdir: "browser",
+  entryPoints: { app: "react/main.tsx", tokens: "design-tokens" },
+  outdir: "react",
   bundle: true,
   write: false,
   plugins: [designCSS, designModules],
@@ -61,7 +61,7 @@ const server = await context({
 
 try {
   await server.watch();
-  const { port } = await server.serve({ host: "127.0.0.1", port: 8080, servedir: "browser" });
+  const { port } = await server.serve({ host: "127.0.0.1", port: 8080, servedir: "react" });
   console.log(`http://127.0.0.1:${port}`);
 } catch (error) {
   await server.dispose();

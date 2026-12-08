@@ -2,11 +2,11 @@
   "name": "programable-design-language",
   "private": true,
   "scripts": {
-    "build": "npm run typecheck && cd .. && node browser/build.mjs",
+    "build": "npm run typecheck && cd .. && node react/build.mjs",
     "start": "cd .. && go run .",
     "typecheck": "npm run generate && tsc --noEmit",
     "generate": "cd .. && go run . build",
-    "dev": "cd .. && node browser/dev.mjs"
+    "dev": "cd .. && node react/dev.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -1,31 +1,31 @@
-.PHONY: install build dev start test browser desktop swiftui dev-desktop dev-swiftui
+.PHONY: install build dev start test react qt swiftui dev-qt dev-swiftui
 
-DEV_TARGETS := $(filter desktop swiftui,$(MAKECMDGOALS))
+DEV_TARGETS := $(filter qt swiftui,$(MAKECMDGOALS))
 
 install:
-	npm --prefix browser ci
+	npm --prefix react ci
 
 build:
-	npm --prefix browser run build
+	npm --prefix react run build
 
-dev: $(if $(DEV_TARGETS),$(addprefix dev-,$(DEV_TARGETS)),browser)
+dev: $(if $(DEV_TARGETS),$(addprefix dev-,$(DEV_TARGETS)),react)
 
 start:
-	npm --prefix browser start
+	npm --prefix react start
 
 test:
-	npm --prefix browser run typecheck
+	npm --prefix react run typecheck
 	go test ./...
 
-browser:
-	npm --prefix browser run dev
+react:
+	npm --prefix react run dev
 
-desktop:
-	go run . build-desktop
-	sh desktop/build.sh
+qt:
+	go run . build-qt
+	sh qt/build.sh
 
-dev-desktop: desktop
-	./desktop/.build/instruments
+dev-qt: qt
+	./qt/.build/instruments
 
 swiftui:
 	go run . build-swiftui

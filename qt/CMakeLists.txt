@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(design_desktop LANGUAGES CXX)
+project(design_qt LANGUAGES CXX)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2)
 qt_standard_project_setup(REQUIRES 6.5)
