@@ -36,6 +36,10 @@ func themeName(header string) (string, error) {
 	if len(fields) == 2 && fields[0] == "@theme" {
 		return fields[1], nil
 	}
+	// An unnamed theme is the page's own: it applies at the root.
+	if len(fields) == 1 && fields[0] == "@theme" {
+		return "", nil
+	}
 	return "", fmt.Errorf("invalid @theme header %q", header)
 }
 
@@ -125,10 +129,33 @@ func applyThemeOverride(vars *themeVars, defaults themeVars, lang design.Languag
 }
 
 func renderTheme(name string, vars themeVars, lang design.Language) string {
-	root := `[data-theme="` + name + `"]`
+	// An unnamed theme applies to the whole page, so variants match any
+	// element. A named theme scopes everything under data-theme.
+	root, scope := ":root", ""
+	if name != "" {
+		root = `[data-theme="` + name + `"]`
+		scope = root + " "
+	}
 	var out strings.Builder
 	out.WriteString("@layer tokens {\n")
 	out.WriteString(cssBlock(root, vars.root))
+	// Rules built from other variables recompute wherever a variant is set,
+	// so a nested data-density or data-scheme picks up its own values.
+	nested := []string{}
+	for _, entry := range lang.Variants {
+		if variant := lang.Variant(entry.Name); variant != nil && variantAttribute(*variant) != "" {
+			nested = append(nested, scope+`[data-`+variantAttribute(*variant)+`]`)
+		}
+	}
+	derived := orderedVars{}
+	for _, item := range vars.root {
+		if strings.Contains(item.Value, "var(") {
+			derived = append(derived, item)
+		}
+	}
+	if len(nested) > 0 {
+		out.WriteString(cssBlock(strings.Join(nested, ", "), derived))
+	}
 	for _, entry := range lang.Variants {
 		variant := lang.Variant(entry.Name)
 		if variant == nil {
@@ -139,7 +166,11 @@ func renderTheme(name string, vars themeVars, lang design.Language) string {
 			continue
 		}
 		for _, option := range variant.Options {
-			out.WriteString(cssBlock(root+`[data-`+attribute+`="`+option.Name+`"]`, vars.variants[variant.Name][option.Name]))
+			selector := `[data-` + attribute + `="` + option.Name + `"]`
+			if name != "" {
+				selector = root + selector + ", " + scope + selector
+			}
+			out.WriteString(cssBlock(selector, vars.variants[variant.Name][option.Name]))
 		}
 	}
 	out.WriteString("}\n")

@@ -59,7 +59,7 @@ func compile(lang design.Language, source string) (string, error) {
 
 func compileBlock(lang design.Language, header, body string) (string, bool, error) {
 	switch {
-	case strings.HasPrefix(header, "@theme "):
+	case header == "@theme" || strings.HasPrefix(header, "@theme "):
 		value, err := compileTheme(lang, header, body)
 		return value, true, err
 	case strings.HasPrefix(header, "@modifier "):
